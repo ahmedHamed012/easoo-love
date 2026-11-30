@@ -72,8 +72,8 @@ export default function Admin() {
 
   const put = async (body) => {
     const r = await api('/api/admin/config', { method: 'PUT', body: JSON.stringify(body) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'Save failed');
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `Save failed (server error ${r.status}) – check the Blob store is connected and redeploy`);
     setCfg(j);
     return j;
   };
@@ -89,7 +89,10 @@ export default function Admin() {
         const fd = new FormData();
         fd.append('file', blob, 'photo.jpg');
         const r = await fetch('/api/admin/photos', { method: 'POST', body: fd });
-        if (!r.ok) throw new Error((await r.json()).error || 'Upload failed');
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          throw new Error(j.error || `Upload failed (server error ${r.status}) – check storage is connected`);
+        }
         ok++;
       } catch (e) {
         flash(`${list[i].name}: ${e.message}`);

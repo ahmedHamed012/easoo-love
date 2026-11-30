@@ -8,13 +8,20 @@
 npm install
 npm run dev
 ```
-Open http://localhost:3000 (site) and http://localhost:3000/admin (dashboard, local password: `admin123`).
-Locally, photos are saved in `.data/` (no setup needed). Default passcode: `2911`.
+Site: http://localhost:3000 — dashboard: http://localhost:3000/admin (local password `admin123`).
+Locally, photos are saved in `.data/`. Default passcode: `2911`.
 
-## Deploy on Vercel
-1. Push this folder to a GitHub repo (or run `npx vercel` in this folder).
-2. In Vercel: **Add New → Project**, import the repo, deploy.
-3. In the project: **Storage → Create → Blob**, pick **Public**, connect it to the project
-   (this adds `BLOB_READ_WRITE_TOKEN` automatically).
-4. **Settings → Environment Variables**: add `ADMIN_PASSWORD` = your own strong password.
-5. **Redeploy** (Deployments → ⋯ → Redeploy), then open `https://<your-site>.vercel.app/admin`.
+## Deploy on Netlify
+```
+npx netlify-cli login
+npx netlify-cli sites:create
+npx netlify-cli env:set ADMIN_PASSWORD "your-strong-password"
+npx netlify-cli deploy --prod --build
+```
+Photos and settings are stored in Netlify Blobs (no extra setup).
+
+## Deploy on Vercel instead
+1. Import the GitHub repo in Vercel and deploy.
+2. Project → **Storage → Create → Blob**, choose **Public**, and connect it to the project (adds `BLOB_READ_WRITE_TOKEN`).
+3. Project → **Settings → Environment Variables**: add `ADMIN_PASSWORD`.
+4. **Redeploy**. The storage backend is chosen automatically.

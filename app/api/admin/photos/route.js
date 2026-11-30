@@ -12,11 +12,16 @@ export async function POST(req) {
   if (!file.type.startsWith('image/')) return NextResponse.json({ error: 'Images only' }, { status: 400 });
   if (file.size > 4 * 1024 * 1024) return NextResponse.json({ error: 'File too large (4MB max)' }, { status: 413 });
 
-  const saved = await savePhoto(Buffer.from(await file.arrayBuffer()), file.type);
-  const cfg = await getConfig();
-  cfg.photos.push(saved);
-  await saveConfig(cfg);
-  return NextResponse.json(saved);
+  try {
+    const saved = await savePhoto(Buffer.from(await file.arrayBuffer()), file.type);
+    const cfg = await getConfig();
+    cfg.photos.push(saved);
+    await saveConfig(cfg);
+    return NextResponse.json(saved);
+  } catch (e) {
+    console.error('upload failed', e);
+    return NextResponse.json({ error: `Upload failed: ${e.message}` }, { status: 500 });
+  }
 }
 
 export async function DELETE(req) {
